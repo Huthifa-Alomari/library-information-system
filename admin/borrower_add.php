@@ -32,7 +32,9 @@ if (isset($_POST['add_btn'])) {
         } else {
             $insert_sql = "INSERT INTO Borrower (name, phone, Bdate, email, password) VALUES (?, ?, ?, ?, ?)";
             $insert_stmt = $conn->prepare($insert_sql);
-            $insert_stmt->bind_param("sssss", $name, $phone, $bdate, $email, $password);
+            // Store only a salted hash of the password, never the password itself
+            $password_hash = password_hash($password, PASSWORD_DEFAULT);
+            $insert_stmt->bind_param("sssss", $name, $phone, $bdate, $email, $password_hash);
             $insert_stmt->execute();
             $success = "Borrower added successfully!";
         }

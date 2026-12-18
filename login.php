@@ -17,20 +17,22 @@ if (isset($_POST['login_btn'])) {
     if ($error == "") {
 
         if ($role == "admin") {
-            $sql = "SELECT * FROM Admin WHERE email = ? AND password = ?";
+            $sql = "SELECT * FROM Admin WHERE email = ?";
         } else {
-            $sql = "SELECT * FROM Borrower WHERE email = ? AND password = ?";
+            $sql = "SELECT * FROM Borrower WHERE email = ?";
         }
 
         // Using a prepared statement (bind_param) to safely insert user input into the query
         // and prevent SQL injection.
         $stmt = $conn->prepare($sql);
-        $stmt->bind_param("ss", $email, $password);
+        $stmt->bind_param("s", $email);
         $stmt->execute();
         $result = $stmt->get_result();
+        $user = $result->num_rows == 1 ? $result->fetch_assoc() : null;
 
-         if ($result->num_rows == 1) {
-            $user = $result->fetch_assoc();
+        // Passwords are stored as hashes, so compare with password_verify()
+        if ($user && password_verify($password, $user['password'])) {
+            session_regenerate_id(true);   // new session ID after login (prevents session fixation)
             $_SESSION['role'] = $role;
             $_SESSION['email'] = $email;
             if ($role == "admin") {
